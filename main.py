@@ -474,28 +474,54 @@ async def manda_dm_chiusura(autore, giorno, tipo_testo, until_testo):
     except:
         pass
 
-def reset_aperture_casella(giorno):
+def reset_cas(g):
     db = carica_db()
-    chiavi = []
+    ks = []
     for k in list(db.keys()):
-        if k.endswith("_" + str(giorno)):
-            chiavi.append(k)
-    for k in chiavi:
+        if k.endswith("_" + str(g)):
+            ks.append(k)
+    for k in ks:
         del db[k]
     salva_db(db)
-    return len(chiavi)
+    return len(ks)
 
-class ViewSceltaChiusura(discord.ui.View):
-    def __init__(self, giorno):
+class ViewScelta(discord.ui.View):
+    def __init__(self, g):
         super().__init__(timeout=300)
-        self.giorno = giorno
+        self.g = g
 
-    @discord.ui.button(label="Chiusura 24h", style=discord.ButtonStyle.danger)
-    async def chiudi24(self, interaction: discord.Interaction, button: discord.ui.Button):
+    @discord.ui.button(label="Chiusura 24h")
+    async def c24(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.chiudi(interaction, 24, "24h")
 
-    @discord.ui.button(label="Chiusura 60h", style=discord.ButtonStyle.danger)
-    async def chiudi60(self, interaction: discord.Interaction, button: discord.ui.Button):
+    @discord.ui.button(label="Chiusura 60h")
+    async def c60(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.chiudi(interaction, 60, "60h")
 
-    @discord.ui.button(label="Chiusura Permanente", style=disco
+    @discord.ui.button(label="Chiusura Permanente")
+    async def cperm(self, interaction: discord.Interaction, button: discord.ui.Button):
+        ch = carica_ch()
+        d = {}
+        d["until"] = None
+        d["by"] = interaction.user.id
+        d["motivo"] = "Permanente"
+        ch[str(self.g)] = d
+        salva_ch(ch)
+        q = reset_cas(self.g)
+        m = "Chiusa Permanente! Reset " + str(q)
+        await interaction.response.send_message(m, ephemeral=True)
+        await manda_dm(interaction.user, self.g, "PERMANENTE", "Per sempre")
+
+    async def chiudi(self, interaction, ore, testo):
+        fino = ora_it() + timedelta(hours=ore)
+        ch = carica_ch()
+        d = {}
+        d["until"] = fino.isoformat()
+        d["by"] = interaction.user.id
+        d["motivo"] = testo
+        ch[str(self.g)] = d
+        salva_ch(ch)
+        q = reset_cas(self.g)
+        m = "Chiusa " + testo + "! Reset " + str(q)
+        await interaction.response.send_message(m, ephemeral=True)
+        await manda_dm(interaction.user, self.g, testo, fino.strftime("%d/%m %H:%M"))
