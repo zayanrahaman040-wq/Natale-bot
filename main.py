@@ -106,8 +106,7 @@ async def pannello(interaction: discord.Interaction):
     await interaction.response.send_message(embed=e)
 
 @bot.tree.command(name="apertura", description="Apri 1 casella del calendario - solo tu lo vedi")
-@app_commands.describe(casella="Quale casella vuoi aprire?")
-async def apertura(interaction: discord.Interaction):
+async def apertura(interaction: discord.Interaction): discord.Interaction):
     e = discord.Embed(title="🎄 APRI LA TUA CASELLA 🎄", description=f"| Ciao {interaction.user.mention}!\n\n| **Scegli 1 casella** dal menu qui sotto.\n\n| Poi premi il bottone **🎁 APRI**\n\n| Solo tu vedi questo pannello!\n\n| **Firma:** *Fondazione di Como RolePlay*", color=0x8B00FF)
     view = AperturaView(interaction.user)
     await interaction.response.send_message(embed=e, view=view, ephemeral=True)
