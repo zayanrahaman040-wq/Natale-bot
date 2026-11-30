@@ -5,9 +5,6 @@ import json
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-# ==================================================
-# ⚙️ VARIABLES - RAILWAY
-# ==================================================
 TOKEN = os.getenv("DISCORD_TOKEN")
 
 STAFF_REGALI_IDS = [
@@ -16,15 +13,9 @@ STAFF_REGALI_IDS = [
     int(os.getenv("STAFF_3", "1543324063987015765")),
 ]
 
-# Canale dove il bot manda l'esito del regalo
 CANALE_REGALI_ID = 1576702293242544289
-
-# Firme permesse - SOLO QUESTE!
 FIRME_PERMESSE = ["Zayan", "Venox", "Pablo"]
 
-# ==================================================
-# ⏰ INIZIO: 29/11 ALLE 21:50 ITALIA
-# ==================================================
 ITALIA = ZoneInfo("Europe/Rome")
 INIZIO = datetime(2026, 11, 29, 21, 50, tzinfo=ITALIA)
 
@@ -89,40 +80,34 @@ def giorno_corrente():
 def ora_sblocco(giorno):
     return INIZIO + timedelta(days=giorno-1)
 
-# ==================================================
-# 🎄 TESTI CASELLE - SOLO CASTREZZATO, NO IMMAGINI
-# ==================================================
 CASELLE = {
-    1: "Oggi è il primo giorno! L'aria si fa frizzante a Castrezzato e le prime luci iniziano a brillare!",
-    2: "I primi fiocchi di neve si posano sui tetti: copritevi bene prima delle vostre prossime scene RP!",
-    3: "È il momento perfetto per una pausa al bar con una cioccolata calda fumante.",
-    4: "La prima candela è accesa: anche nelle zone più oscure brilla una scintilla di festa.",
-    5: "Tracce misteriose fuori città... sono già arrivate le renne?",
-    6: "Preparate gli inventari e appendete le calze: i folletti osservano chi si comporta bene!",
-    7: "Il suono delle campanelle risuona in piazza. Radunate la vostra fazione!",
-    8: "Buona Immacolata! È ora di addobbare case e negozi in giro per il server.",
-    9: "Profumo di biscotti allo zenzero... occhio a non farvi rubare le provviste!",
-    10: "Chi costruirà il pupazzo di neve più epico nella prossima sessione?",
+    1: "Oggi e il primo giorno! Aria frizzante a Castrezzato e prime luci!",
+    2: "Primi fiocchi di neve sui tetti: copritevi bene prima delle scene RP!",
+    3: "Momento perfetto per una pausa al bar con cioccolata calda!",
+    4: "Prima candela accesa: anche nelle zone oscure brilla una scintilla!",
+    5: "Tracce misteriose fuori citta... sono gia arrivate le renne?",
+    6: "Preparate gli inventari e appendete le calze: i folletti osservano!",
+    7: "Suono di campanelle in piazza. Radunate la vostra fazione!",
+    8: "Buona Immacolata! E ora di addobbare case e negozi!",
+    9: "Profumo di biscotti allo zenzero... occhio alle provviste!",
+    10: "Chi costruira il pupazzo di neve piu epico?",
     11: "La piazza si illumina! Fate un giro al Mercatino!",
-    12: "Le renne si allenano per la grande notte. Voi siete pronti?",
+    12: "Le renne si allenano per la grande notte. Pronti?",
     13: "Serata film di Natale in RP: chi porta i popcorn?",
-    14: "Babbo Natale è passato in città... ha lasciato qualcosa per te?",
+    14: "Babbo Natale e passato in citta... ha lasciato qualcosa per te?",
     15: "Giornata di regali: scambiate un pensiero con un altro giocatore!",
-    16: "Neve, luci e musica: Castrezzato è più magica che mai!",
+    16: "Neve, luci e musica: Castrezzato e piu magica che mai!",
     17: "Preparate i costumi: sta arrivando la grande festa!",
     18: "Ultimi giorni per le compere: il Mercatino vi aspetta!",
-    19: "Il camino è acceso, la cioccolata è pronta. Raccontate la vostra storia!",
-    20: "Vigilia vicina! Chi sarà il più buono di Castrezzato?",
-    21: "La magia è ovunque: fate un desiderio sotto l'albero di piazza!",
-    22: "Le campane suonano: è quasi Natale!",
+    19: "Il camino e acceso, la cioccolata e pronta. Raccontate la storia!",
+    20: "Vigilia vicina! Chi sara il piu buono di Castrezzato?",
+    21: "La magia e ovunque: fate un desiderio sotto l'albero di piazza!",
+    22: "Le campane suonano: e quasi Natale!",
     23: "Ultima notte prima della Vigilia: preparate tutto!",
-    24: "VIGILIA DI NATALE! Buon Natale Castrezzato RP! ❤️",
-    25: "NATALE! Buon Natale a tutta Castrezzato RP! ❤️ Grazie per aver giocato con noi!",
+    24: "VIGILIA DI NATALE! Buon Natale Castrezzato RP!",
+    25: "NATALE! Buon Natale a tutta Castrezzato RP! Grazie per aver giocato!",
 }
 
-# ==================================================
-# 🎄 SELECT MENU CALENDARIO COME TICKET KING
-# ==================================================
 class SelectCaselle(discord.ui.Select):
     def __init__(self):
         options = []
@@ -134,16 +119,17 @@ class SelectCaselle(discord.ui.Select):
             elif giorno > giorno_corrente():
                 emoji = "🔒"
             if chiuso and chiuso.get("until"):
-                desc = f"⛔ CHIUSA! Sblocco: {datetime.fromisoformat(chiuso['until']).strftime('%d/%m alle %H:%M')}"
+                data = datetime.fromisoformat(chiuso["until"])
+                desc = "CHIUSA! Sblocco: " + data.strftime("%d/%m alle %H:%M")
             elif chiuso:
-                desc = "⛔ CHIUSA PERMANENTE"
+                desc = "CHIUSA PERMANENTE"
             elif giorno <= giorno_corrente():
-                desc = f"Apri la Casella {giorno:02d} di Castrezzato RP"
+                desc = "Apri la Casella " + str(giorno) + " di Castrezzato RP"
             else:
-                desc = f"Si sblocca il {ora_sblocco(giorno).strftime('%d/%m alle %H:%M')}"
+                desc = "Si sblocca il " + ora_sblocco(giorno).strftime("%d/%m alle %H:%M")
             options.append(
                 discord.SelectOption(
-                    label=f"{giorno:02d} - Casella Natale",
+                    label=str(giorno) + " - Casella Natale",
                     description=desc,
                     emoji=emoji,
                     value=str(giorno)
@@ -162,59 +148,55 @@ class SelectCaselle(discord.ui.Select):
         ora = ora_italia()
         giorno_now = giorno_corrente()
         user = interaction.user
-
         chiuso = casella_chiusa(giorno)
         if chiuso:
             if chiuso.get("until"):
                 until = datetime.fromisoformat(chiuso["until"])
-                await interaction.response.send_message(
-                    f"⛔ **CASELLA {giorno:02d} CHIUSA!**\nÈ stata chiusa dallo Staff.\nSi sblocca il **{until.strftime('%d/%m alle %H:%M')} Italia**.\nNon puoi aprirla ora! 🙏",
-                    ephemeral=True
-                )
+                msg = "CASELLA " + str(giorno) + " CHIUSA!\n"
+                msg += "Si sblocca il " + until.strftime("%d/%m alle %H:%M")
+                msg += " Italia. Non puoi aprirla!"
+                await interaction.response.send_message(msg, ephemeral=True)
             else:
-                await interaction.response.send_message(
-                    f"⛔ **CASELLA {giorno:02d} CHIUSA PERMANENTE!**\nÈ stata chiusa dallo Staff per sempre.\nSolo lo Staff può sbloccarla!",
-                    ephemeral=True
-                )
+                msg = "CASELLA " + str(giorno) + " CHIUSA PERMANENTE!\n"
+                msg += "Solo lo Staff puo sbloccarla!"
+                await interaction.response.send_message(msg, ephemeral=True)
             return
-
         if ora < INIZIO:
             await interaction.response.send_message(
-                f"❌ NON È ANCORA INIZIATO!\nComincia **29/11 alle 21:50 Italia**!\nOra sono le {ora.strftime('%H:%M')} del {ora.strftime('%d/%m')}",
+                "NON E ANCORA INIZIATO! Comincia 29/11 alle 21:50 Italia!",
                 ephemeral=True
             )
             return
-
         if giorno > giorno_now:
             prossimo = ora_sblocco(giorno)
-            await interaction.response.send_message(
-                f"❌ NON SI PUÒ!\nOggi è Casella {giorno_now:02d} (sono le {ora.strftime('%H:%M')}).\nLa Casella {giorno:02d} si sblocca il **{prossimo.strftime('%d/%m alle %H:%M')} Italia**! 🎄",
-                ephemeral=True
-            )
+            msg = "NON SI PUO! Oggi e Casella " + str(giorno_now) + ".\n"
+            msg += "La Casella " + str(giorno) + " si sblocca il "
+            msg += prossimo.strftime("%d/%m alle %H:%M") + " Italia!"
+            await interaction.response.send_message(msg, ephemeral=True)
             return
-
         db = carica_db()
-        chiave = f"{user.id}_{giorno}"
+        chiave = str(user.id) + "_" + str(giorno)
         gia_preso = chiave in db
         if not gia_preso:
             db[chiave] = True
             salva_db(db)
-
         embed = discord.Embed(
-            title=f"🎁 Casella {giorno:02d} - APERTA!",
+            title="Casella " + str(giorno) + " - APERTA!",
             description=CASELLE[giorno],
             color=0xFF0000
         )
         embed.set_footer(text="CASTREZZATO RP")
         await interaction.response.send_message(embed=embed, ephemeral=True)
-
         if not gia_preso:
+            testo = "Utente: " + user.mention + "\n"
+            testo += "ID: " + str(user.id) + "\n"
+            testo += "Casella: " + str(giorno) + "\n"
+            testo += "Ora: " + ora.strftime("%d/%m %H:%M") + " Italia"
             embed_staff = discord.Embed(
-                title=f"🎁 {user.name} ha aperto Casella {giorno:02d}",
-                description=f"**Utente:** {user.mention}\n**ID:** `{user.id}`\n**Casella:** {giorno:02d}\n**Ora:** {ora.strftime('%d/%m %H:%M')} Italia",
+                title=user.name + " ha aperto Casella " + str(giorno),
+                description=testo,
                 color=0xFF0000
             )
-            embed_staff.set_footer(text="CASTREZZATO RP")
             for staff_id in STAFF_REGALI_IDS:
                 try:
                     membro = await bot.fetch_user(staff_id)
@@ -231,68 +213,58 @@ class PannelloView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(label="🎁 APRI CALENDARIO", style=discord.ButtonStyle.success, custom_id="apri_calendario")
+    @discord.ui.button(
+        label="APRI CALENDARIO",
+        style=discord.ButtonStyle.success,
+        custom_id="apri_calendario"
+    )
     async def apri(self, interaction: discord.Interaction, button: discord.ui.Button):
+        testo = "Oggi e Casella " + str(giorno_corrente()) + "\n"
+        testo += "Ora Italia: " + ora_italia().strftime("%d/%m %H:%M") + "\n\n"
+        testo += "Scegli qui sotto la casella da aprire!"
         embed = discord.Embed(
-            title="🎄 Calendario dell'Avvento - Castrezzato RP",
-            description=(
-                f"📅 Oggi è **Casella {giorno_corrente():02d}**\n"
-                f"⏰ Ora Italia: **{ora_italia().strftime('%d/%m %H:%M')}**\n\n"
-                "Scegli qui sotto la casella da aprire!\n"
-                "Le caselle vecchie puoi aprirle quando vuoi!"
-            ),
+            title="Calendario dell'Avvento - Castrezzato RP",
+            description=testo,
             color=0x8B00FF
         )
         embed.set_footer(text="CASTREZZATO RP")
         await interaction.response.send_message(embed=embed, view=ViewSelect(), ephemeral=True)
 
-# ==================================================
-# /pannello
-# ==================================================
 @bot.tree.command(name="pannello", description="Manda il pannello Natale Castrezzato RP")
 async def pannello(interaction: discord.Interaction):
     if not interaction.user.guild_permissions.administrator:
         await interaction.response.send_message("Solo admin!", ephemeral=True)
         return
+    testo = "L'atmosfera natalizia e arrivata a Castrezzato!\n\n"
+    testo += "A partire dal 29/11 alle 21:50 fino alla Vigilia di Natale, "
+    testo += "apri ogni giorno una nuova casella del nostro Calendario dell'Avvento.\n\n"
+    testo += "Clicca il pulsante qui sotto ogni giorno alle 21:50! "
+    testo += "Se ti dimentichi puoi aprire la casella dimenticata quando vuoi.\n\n"
+    testo += "Preparati a vivere la magia del Natale su Castrezzato RP!"
     embed = discord.Embed(
-        title="🎄 Calendario dell'avvento",
-        description=(
-            "L'atmosfera natalizia è arrivata a Castrezzato!\n\n"
-            "A partire dal **29/11 alle 21:50** fino alla **Vigilia di Natale**, apri ogni giorno una **nuova casella** del nostro **Calendario dell'Avvento** per scoprire fantastiche sorprese.\n\n"
-            "Niente spoiler riguardo a cosa si nasconde nelle caselle!\n\n"
-            "📌 **Come partecipare:**\n"
-            "Clicca il pulsante qui sotto ogni giorno alle **21:50**! Se ti dimentichi non preoccuparti, puoi aprire la casella dimenticata quando vuoi.\n\n"
-            "*Preparati a vivere la magia del Natale su Castrezzato RP!* 🎅✨"
-        ),
+        title="Calendario dell'avvento",
+        description=testo,
         color=0x8B00FF
     )
     embed.set_footer(text="CASTREZZATO RP")
     await interaction.channel.send(embed=embed, view=PannelloView())
-    await interaction.response.send_message("✅ Pannello Natale mandato!", ephemeral=True)
+    await interaction.response.send_message("Pannello Natale mandato!", ephemeral=True)
 
-# ==================================================
-# /ora
-# ==================================================
-@bot.tree.command(name="ora", description="Vedi che ora è in Italia")
+@bot.tree.command(name="ora", description="Vedi che ora e in Italia")
 async def ora_cmd(interaction: discord.Interaction):
     ora = ora_italia()
-    await interaction.response.send_message(
-        f"🇮🇹 Ora Italia: **{ora.strftime('%d/%m/%Y %H:%M')}**\n"
-        f"🎁 Casella aperta: **{giorno_corrente():02d}**\n"
-        f"⏰ Inizio: **29/11 alle 21:50 Italia**",
-        ephemeral=True
-    )
+    msg = "Ora Italia: " + ora.strftime("%d/%m/%Y %H:%M") + "\n"
+    msg += "Casella aperta: " + str(giorno_corrente()) + "\n"
+    msg += "Inizio: 29/11 alle 21:50 Italia"
+    await interaction.response.send_message(msg, ephemeral=True)
 
-# ==================================================
-# 🎁 /regalo - SPAWNA PANNELLO
-# ==================================================
-class ModalRegalo(discord.ui.Modal, title="🎁 Scrivi Regalo"):
+class ModalRegalo(discord.ui.Modal, title="Scrivi Regalo"):
     def __init__(self, view_ref):
         super().__init__()
         self.view_ref = view_ref
         self.regalo_input = discord.ui.TextInput(
             label="Regalo",
-            placeholder="Scrivi qui il regalo... Es: 1x Auto, 50k, ecc.",
+            placeholder="Scrivi qui il regalo...",
             style=discord.TextStyle.paragraph,
             required=True,
             max_length=500
@@ -300,65 +272,66 @@ class ModalRegalo(discord.ui.Modal, title="🎁 Scrivi Regalo"):
         self.add_item(self.regalo_input)
         self.firma_input = discord.ui.TextInput(
             label="Firma (Zayan / Venox / Pablo)",
-            placeholder="Scrivi Zayan, Venox o Pablo - oppure lascia vuoto",
+            placeholder="Zayan, Venox o Pablo - oppure lascia vuoto",
             required=False,
             max_length=20
         )
         self.add_item(self.firma_input)
 
     async def on_submit(self, interaction: discord.Interaction):
-        view_ref = self.view_ref
-        utente = view_ref.utente_scelto
+        utente = self.view_ref.utente_scelto
         regalo = self.regalo_input.value.strip()
         firma_raw = self.firma_input.value.strip()
-
         if firma_raw == "":
             firma = "Senza firma"
         elif firma_raw in FIRME_PERMESSE:
             firma = firma_raw
         else:
-            await interaction.response.send_message(
-                f"❌ **FIRMA RIFIUTATA!**\nHai scritto `{firma_raw}`\n\nPuoi usare **SOLO:** `Zayan` / `Venox` / `Pablo`\nOppure lascia vuoto = Senza firma.\n\nEsempio `Zayan13` NON va bene! Riprova!",
-                ephemeral=True
-            )
+            msg = "FIRMA RIFIUTATA! Hai scritto " + firma_raw + "\n"
+            msg += "Puoi usare SOLO: Zayan / Venox / Pablo oppure vuoto!"
+            await interaction.response.send_message(msg, ephemeral=True)
             return
-
         if utente is None:
-            await interaction.response.send_message("❌ Prima scegli l'utente!", ephemeral=True)
+            await interaction.response.send_message("Prima scegli l'utente!", ephemeral=True)
             return
-
         ora = ora_italia()
         autore = interaction.user
-
+        testo = "A: " + utente.mention + "\n"
+        testo += "Da: " + autore.mention + "\n"
+        testo += "Regalo: " + regalo + "\n"
+        testo += "Firma: " + firma + "\n"
+        testo += "Ora: " + ora.strftime("%d/%m %H:%M") + " Italia"
         embed_esito = discord.Embed(
-            title="🎁 Regalo Inviato!",
-            description=f"**A:** {utente.mention}\n**Da:** {autore.mention}\n**Regalo:** {regalo}\n**Firma:** {firma}\n**Ora:** {ora.strftime('%d/%m %H:%M')} Italia",
+            title="Regalo Inviato!",
+            description=testo,
             color=0x00FF00
         )
-        embed_esito.set_footer(text="CASTREZZATO RP - Sistema Regali")
-
         try:
-            canale = bot.get_channel(CANALE_REGALI_ID) or await bot.fetch_channel(CANALE_REGALI_ID)
+            canale = bot.get_channel(CANALE_REGALI_ID)
+            if canale is None:
+                canale = await bot.fetch_channel(CANALE_REGALI_ID)
             await canale.send(embed=embed_esito)
         except Exception as e:
-            print(f"Errore canale regali: {e}")
-
+            print("Errore canale regali")
+            print(e)
+        testo_dm = "Regalo: " + regalo + "\n\n"
+        testo_dm += "Firma: " + firma + "\n\n"
+        testo_dm += "Buon Natale da Castrezzato RP!"
         embed_dm = discord.Embed(
-            title="🎁 Hai ricevuto un Regalo!",
-            description=f"**Regalo:** {regalo}\n\n**Firma:** {firma}\n\nBuon Natale da Castrezzato RP! 🎄",
+            title="Hai ricevuto un Regalo!",
+            description=testo_dm,
             color=0xFF0000
         )
-        embed_dm.set_footer(text="CASTREZZATO RP")
         try:
             await utente.send(embed=embed_dm)
-            dm_ok = "✅ DM inviato!"
+            dm_ok = "DM inviato!"
         except:
-            dm_ok = "⚠️ DM non inviato (DM chiusi)"
-
-        await interaction.response.send_message(
-            f"✅ **Regalo inviato!**\n**A:** {utente.mention}\n**Regalo:** {regalo}\n**Firma:** {firma}\n{dm_ok}\n📢 Log mandato in <#{CANALE_REGALI_ID}>",
-            ephemeral=True
-        )
+            dm_ok = "DM non inviato (DM chiusi)"
+        msg = "Regalo inviato!\n"
+        msg += "A: " + utente.mention + "\n"
+        msg += "Regalo: " + regalo + "\n"
+        msg += "Firma: " + firma + "\n" + dm_ok
+        await interaction.response.send_message(msg, ephemeral=True)
 
 class ViewRegalo(discord.ui.View):
     def __init__(self, autore):
@@ -366,72 +339,75 @@ class ViewRegalo(discord.ui.View):
         self.autore = autore
         self.utente_scelto = None
 
-    @discord.ui.select(cls=discord.ui.UserSelect, placeholder="🔍 Cerca e clicca utente...", min_values=1, max_values=1)
+    @discord.ui.select(
+        cls=discord.ui.UserSelect,
+        placeholder="Cerca e clicca utente...",
+        min_values=1,
+        max_values=1
+    )
     async def seleziona_utente(self, interaction: discord.Interaction, select: discord.ui.UserSelect):
         self.utente_scelto = select.values[0]
-        await interaction.response.send_message(
-            f"✅ Utente scelto: {self.utente_scelto.mention}\nOra clicca **✍️ Scrivi Regalo**!",
-            ephemeral=True
-        )
+        msg = "Utente scelto: " + self.utente_scelto.mention + "\n"
+        msg += "Ora clicca Scrivi Regalo!"
+        await interaction.response.send_message(msg, ephemeral=True)
 
-    @discord.ui.button(label="✍️ Scrivi Regalo", style=discord.ButtonStyle.success)
+    @discord.ui.button(label="Scrivi Regalo", style=discord.ButtonStyle.success)
     async def scrivi_regalo(self, interaction: discord.Interaction, button: discord.ui.Button):
         if self.utente_scelto is None:
-            await interaction.response.send_message("❌ Prima cerca e clicca l'utente sopra!", ephemeral=True)
+            await interaction.response.send_message("Prima cerca e clicca l'utente!", ephemeral=True)
             return
         await interaction.response.send_modal(ModalRegalo(self))
 
-@bot.tree.command(name="regalo", description="Spawna pannello regalo - scegli utente, scrivi regalo, firma")
+@bot.tree.command(name="regalo", description="Spawna pannello regalo")
 async def regalo_cmd(interaction: discord.Interaction):
-    if not interaction.user.guild_permissions.administrator and interaction.user.id not in STAFF_REGALI_IDS:
-        await interaction.response.send_message("❌ Solo Staff può dare regali!", ephemeral=True)
+    is_admin = interaction.user.guild_permissions.administrator
+    is_staff = interaction.user.id in STAFF_REGALI_IDS
+    if not is_admin and not is_staff:
+        await interaction.response.send_message("Solo Staff puo dare regali!", ephemeral=True)
         return
+    testo = "Come si fa:\n"
+    testo += "1. Cerca utente e cliccalo\n"
+    testo += "2. Clicca Scrivi Regalo\n"
+    testo += "3. Scrivi Regalo\n"
+    testo += "4. Scrivi Firma: Zayan / Venox / Pablo oppure lascia vuoto\n\n"
+    testo += "Se scrivi Zayan13 -> RIFIUTATO!\n"
+    testo += "Senza firma -> OK!"
     embed = discord.Embed(
-        title="🎁 Pannello Regalo - Castrezzato RP",
-        description=(
-            "**Come si fa:**\n"
-            "1️⃣ **Cerca utente** qui sotto e cliccalo\n"
-            "2️⃣ Clicca **✍️ Scrivi Regalo**\n"
-            "3️⃣ Scrivi il **Regalo**\n"
-            "4️⃣ Scrivi **Firma:** `Zayan` / `Venox` / `Pablo` - oppure lascia vuoto\n\n"
-            "⚠️ Se scrivi `Zayan13` o altro -> **RIFIUTATO!**\n"
-            "✅ Senza firma -> **OK!**\n\n"
-            "Il bot manderà l'esito nel canale log + in DM alla persona!"
-        ),
+        title="Pannello Regalo - Castrezzato RP",
+        description=testo,
         color=0xFF0000
     )
-    embed.set_footer(text="CASTREZZATO RP")
     await interaction.response.send_message(embed=embed, view=ViewRegalo(interaction.user), ephemeral=True)
 
-# ==================================================
-# 🔒 /chiusura - PANNELLO SOLO TU VEDI
-# ==================================================
 class ViewDMChiusura(discord.ui.View):
     def __init__(self, giorno):
         super().__init__(timeout=None)
         self.giorno = giorno
 
-    @discord.ui.button(label="🔓 Sblocca", style=discord.ButtonStyle.success, custom_id="dm_sblocca")
+    @discord.ui.button(label="Sblocca", style=discord.ButtonStyle.success, custom_id="dm_sblocca")
     async def sblocca(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if interaction.user.id not in STAFF_REGALI_IDS and not interaction.user.guild_permissions.administrator:
-            await interaction.response.send_message("❌ Solo Staff può sbloccare!", ephemeral=True)
+        is_staff = interaction.user.id in STAFF_REGALI_IDS
+        is_admin = interaction.user.guild_permissions.administrator
+        if not is_staff and not is_admin:
+            await interaction.response.send_message("Solo Staff!", ephemeral=True)
             return
         chiusure = carica_chiusure()
         if str(self.giorno) in chiusure:
             del chiusure[str(self.giorno)]
             salva_chiusure(chiusure)
-        await interaction.response.send_message(
-            f"✅ **Casella {self.giorno:02d} SBLOCCATA!**\nOra tutti possono aprirla di nuovo! 🎄",
-            ephemeral=True
-        )
+        msg = "Casella " + str(self.giorno) + " SBLOCCATA!\n"
+        msg += "Ora tutti possono aprirla!"
+        await interaction.response.send_message(msg, ephemeral=True)
 
-    @discord.ui.button(label="⏰ Aggiungi Tempo", style=discord.ButtonStyle.primary, custom_id="dm_aggiungi")
+    @discord.ui.button(label="Aggiungi Tempo", style=discord.ButtonStyle.primary, custom_id="dm_aggiungi")
     async def aggiungi(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if interaction.user.id not in STAFF_REGALI_IDS and not interaction.user.guild_permissions.administrator:
-            await interaction.response.send_message("❌ Solo Staff!", ephemeral=True)
+        is_staff = interaction.user.id in STAFF_REGALI_IDS
+        is_admin = interaction.user.guild_permissions.administrator
+        if not is_staff and not is_admin:
+            await interaction.response.send_message("Solo Staff!", ephemeral=True)
             return
         embed = discord.Embed(
-            title=f"⏰ Aggiungi Tempo - Casella {self.giorno:02d}",
+            title="Aggiungi Tempo - Casella " + str(self.giorno),
             description="Quanto tempo vuoi aggiungere?",
             color=0xFFAA00
         )
@@ -453,12 +429,14 @@ class ViewAggiungiTempo(discord.ui.View):
     @discord.ui.button(label="Permanente", style=discord.ButtonStyle.danger)
     async def perm(self, interaction: discord.Interaction, button: discord.ui.Button):
         chiusure = carica_chiusure()
-        chiusure[str(self.giorno)] = {"until": None, "by": interaction.user.id, "motivo": "Permanente (da Aggiungi Tempo)"}
+        nuovo_dato = {}
+        nuovo_dato["until"] = None
+        nuovo_dato["by"] = interaction.user.id
+        nuovo_dato["motivo"] = "Permanente"
+        chiusure[str(self.giorno)] = nuovo_dato
         salva_chiusure(chiusure)
-        await interaction.response.send_message(
-            f"⛔ Casella {self.giorno:02d} ora **PERMANENTE**!",
-            ephemeral=True
-        )
+        msg = "Casella " + str(self.giorno) + " ora PERMANENTE!"
+        await interaction.response.send_message(msg, ephemeral=True)
 
     async def aggiungi_tempo(self, interaction, ore):
         chiusure = carica_chiusure()
@@ -471,4 +449,53 @@ class ViewAggiungiTempo(discord.ui.View):
             nuovo = base + timedelta(hours=ore)
         else:
             nuovo = ora + timedelta(hours=ore)
-        chiusure[str(self.giorno)] = {"until": nuovo.isoformat(), "by": interaction.
+        nuovo_dato = {}
+        nuovo_dato["until"] = nuovo.isoformat()
+        nuovo_dato["by"] = interaction.user.id
+        nuovo_dato["motivo"] = "+" + str(ore) + "h"
+        chiusure[str(self.giorno)] = nuovo_dato
+        salva_chiusure(chiusure)
+        msg = "Aggiunto +" + str(ore) + "h!\n"
+        msg += "Casella " + str(self.giorno) + " fino al "
+        msg += nuovo.strftime("%d/%m alle %H:%M")
+        await interaction.response.send_message(msg, ephemeral=True)
+
+async def manda_dm_chiusura(autore, giorno, tipo_testo, until_testo):
+    testo = "Hai chiuso la Casella " + str(giorno) + "\n"
+    testo += "Tipo: " + tipo_testo + "\n"
+    testo += "Fino a: " + until_testo
+    embed = discord.Embed(
+        title="Casella " + str(giorno) + " CHIUSA - " + tipo_testo,
+        description=testo,
+        color=0xFF0000
+    )
+    try:
+        await autore.send(embed=embed, view=ViewDMChiusura(giorno))
+    except:
+        pass
+
+def reset_aperture_casella(giorno):
+    db = carica_db()
+    chiavi = []
+    for k in list(db.keys()):
+        if k.endswith("_" + str(giorno)):
+            chiavi.append(k)
+    for k in chiavi:
+        del db[k]
+    salva_db(db)
+    return len(chiavi)
+
+class ViewSceltaChiusura(discord.ui.View):
+    def __init__(self, giorno):
+        super().__init__(timeout=300)
+        self.giorno = giorno
+
+    @discord.ui.button(label="Chiusura 24h", style=discord.ButtonStyle.danger)
+    async def chiudi24(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.chiudi(interaction, 24, "24h")
+
+    @discord.ui.button(label="Chiusura 60h", style=discord.ButtonStyle.danger)
+    async def chiudi60(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.chiudi(interaction, 60, "60h")
+
+    @discord.ui.button(label="Chiusura Permanente", style=disco
