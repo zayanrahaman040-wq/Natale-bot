@@ -6,16 +6,9 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 TOKEN = os.getenv("DISCORD_TOKEN")
-
-STAFF_REGALI_IDS = [
-    int(os.getenv("STAFF_1", "1239576497933647936")),
-    int(os.getenv("STAFF_2", "1561150861646757939")),
-    int(os.getenv("STAFF_3", "1543324063987015765")),
-]
-
-CANALE_REGALI_ID = 1576702293242544289
-FIRME_PERMESSE = ["Zayan", "Venox", "Pablo"]
-
+STAFF = [1239576497933647936, 1561150861646757939, 1543324063987015765]
+CANALE = 1576702293242544289
+FIRME = ["Zayan", "Venox", "Pablo"]
 ITALIA = ZoneInfo("Europe/Rome")
 INIZIO = datetime(2026, 11, 29, 21, 50, tzinfo=ITALIA)
 
@@ -24,183 +17,138 @@ intents.message_content = True
 intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-DB_FILE = "premi.json"
-CHIUSURE_FILE = "chiusure.json"
-
 def carica_db():
     try:
-        with open(DB_FILE, "r") as f:
+        with open("premi.json") as f:
             return json.load(f)
     except:
         return {}
 
 def salva_db(db):
-    with open(DB_FILE, "w") as f:
+    with open("premi.json", "w") as f:
         json.dump(db, f)
 
-def carica_chiusure():
+def carica_ch():
     try:
-        with open(CHIUSURE_FILE, "r") as f:
+        with open("chiusure.json") as f:
             return json.load(f)
     except:
         return {}
 
-def salva_chiusure(d):
-    with open(CHIUSURE_FILE, "w") as f:
+def salva_ch(d):
+    with open("chiusure.json", "w") as f:
         json.dump(d, f)
 
-def casella_chiusa(giorno):
-    chiusure = carica_chiusure()
-    info = chiusure.get(str(giorno))
+def chiusa(g):
+    ch = carica_ch()
+    info = ch.get(str(g))
     if not info:
         return None
     if info.get("until"):
-        try:
-            until = datetime.fromisoformat(info["until"])
-            if datetime.now(ITALIA) >= until:
-                del chiusure[str(giorno)]
-                salva_chiusure(chiusure)
-                return None
-            return info
-        except:
-            return info
+        u = datetime.fromisoformat(info["until"])
+        if datetime.now(ITALIA) >= u:
+            del ch[str(g)]
+            salva_ch(ch)
+            return None
+        return info
     return info
 
-def ora_italia():
+def ora_it():
     return datetime.now(ITALIA)
 
-def giorno_corrente():
-    ora = ora_italia()
-    if ora < INIZIO:
+def giorno_now():
+    o = ora_it()
+    if o < INIZIO:
         return 0
-    delta = ora - INIZIO
-    giorno = delta.days + 1
-    return min(giorno, 25)
+    return min((o - INIZIO).days + 1, 25)
 
-def ora_sblocco(giorno):
-    return INIZIO + timedelta(days=giorno-1)
+def sblocco(g):
+    return INIZIO + timedelta(days=g-1)
 
 CASELLE = {
-    1: "Oggi e il primo giorno! Aria frizzante a Castrezzato e prime luci!",
-    2: "Primi fiocchi di neve sui tetti: copritevi bene prima delle scene RP!",
-    3: "Momento perfetto per una pausa al bar con cioccolata calda!",
-    4: "Prima candela accesa: anche nelle zone oscure brilla una scintilla!",
-    5: "Tracce misteriose fuori citta... sono gia arrivate le renne?",
-    6: "Preparate gli inventari e appendete le calze: i folletti osservano!",
-    7: "Suono di campanelle in piazza. Radunate la vostra fazione!",
-    8: "Buona Immacolata! E ora di addobbare case e negozi!",
-    9: "Profumo di biscotti allo zenzero... occhio alle provviste!",
-    10: "Chi costruira il pupazzo di neve piu epico?",
-    11: "La piazza si illumina! Fate un giro al Mercatino!",
-    12: "Le renne si allenano per la grande notte. Pronti?",
-    13: "Serata film di Natale in RP: chi porta i popcorn?",
-    14: "Babbo Natale e passato in citta... ha lasciato qualcosa per te?",
-    15: "Giornata di regali: scambiate un pensiero con un altro giocatore!",
-    16: "Neve, luci e musica: Castrezzato e piu magica che mai!",
-    17: "Preparate i costumi: sta arrivando la grande festa!",
-    18: "Ultimi giorni per le compere: il Mercatino vi aspetta!",
-    19: "Il camino e acceso, la cioccolata e pronta. Raccontate la storia!",
-    20: "Vigilia vicina! Chi sara il piu buono di Castrezzato?",
-    21: "La magia e ovunque: fate un desiderio sotto l'albero di piazza!",
-    22: "Le campane suonano: e quasi Natale!",
-    23: "Ultima notte prima della Vigilia: preparate tutto!",
+    1: "Giorno 1! Aria frizzante a Castrezzato e prime luci!",
+    2: "Primi fiocchi di neve sui tetti, copritevi bene!",
+    3: "Pausa al bar con cioccolata calda!",
+    4: "Prima candela accesa, brilla una scintilla!",
+    5: "Tracce misteriose fuori citta, sono le renne?",
+    6: "Preparate gli inventari, i folletti osservano!",
+    7: "Campanelle in piazza, radunate la fazione!",
+    8: "Buona Immacolata! Addobbate case e negozi!",
+    9: "Profumo di biscotti allo zenzero!",
+    10: "Chi fa il pupazzo di neve piu epico?",
+    11: "La piazza si illumina! Giro al Mercatino!",
+    12: "Le renne si allenano per la grande notte!",
+    13: "Serata film di Natale, chi porta i popcorn?",
+    14: "Babbo Natale e passato, ha lasciato qualcosa!",
+    15: "Giornata di regali, scambiate un pensiero!",
+    16: "Neve, luci e musica, Castrezzato e magica!",
+    17: "Preparate i costumi, arriva la grande festa!",
+    18: "Ultimi giorni per le compere al Mercatino!",
+    19: "Camino acceso e cioccolata pronta!",
+    20: "Vigilia vicina! Chi e il piu buono?",
+    21: "Fate un desiderio sotto l'albero di piazza!",
+    22: "Le campane suonano, e quasi Natale!",
+    23: "Ultima notte prima della Vigilia!",
     24: "VIGILIA DI NATALE! Buon Natale Castrezzato RP!",
-    25: "NATALE! Buon Natale a tutta Castrezzato RP! Grazie per aver giocato!",
+    25: "NATALE! Buon Natale a tutta Castrezzato RP!",
 }
 
 class SelectCaselle(discord.ui.Select):
     def __init__(self):
-        options = []
-        for giorno in range(1, 26):
-            chiuso = casella_chiusa(giorno)
-            emoji = "🎁"
-            if chiuso:
-                emoji = "⛔"
-            elif giorno > giorno_corrente():
-                emoji = "🔒"
-            if chiuso and chiuso.get("until"):
-                data = datetime.fromisoformat(chiuso["until"])
-                desc = "CHIUSA! Sblocco: " + data.strftime("%d/%m alle %H:%M")
-            elif chiuso:
+        opts = []
+        for g in range(1, 26):
+            ch = chiusa(g)
+            em = "🎁"
+            if ch:
+                em = "⛔"
+            elif g > giorno_now():
+                em = "🔒"
+            if ch and ch.get("until"):
+                d = datetime.fromisoformat(ch["until"])
+                desc = "CHIUSA fino " + d.strftime("%d/%m %H:%M")
+            elif ch:
                 desc = "CHIUSA PERMANENTE"
-            elif giorno <= giorno_corrente():
-                desc = "Apri la Casella " + str(giorno) + " di Castrezzato RP"
+            elif g <= giorno_now():
+                desc = "Apri Casella " + str(g)
             else:
-                desc = "Si sblocca il " + ora_sblocco(giorno).strftime("%d/%m alle %H:%M")
-            options.append(
-                discord.SelectOption(
-                    label=str(giorno) + " - Casella Natale",
-                    description=desc,
-                    emoji=emoji,
-                    value=str(giorno)
-                )
-            )
-        super().__init__(
-            placeholder="Select an option",
-            min_values=1,
-            max_values=1,
-            options=options,
-            custom_id="select_casella"
-        )
+                desc = "Si sblocca " + sblocco(g).strftime("%d/%m %H:%M")
+            opts.append(discord.SelectOption(label=str(g) + " - Casella", description=desc, emoji=em, value=str(g)))
+        super().__init__(placeholder="Select an option", min_values=1, max_values=1, options=opts)
 
     async def callback(self, interaction: discord.Interaction):
-        giorno = int(self.values[0])
-        ora = ora_italia()
-        giorno_now = giorno_corrente()
-        user = interaction.user
-        chiuso = casella_chiusa(giorno)
-        if chiuso:
-            if chiuso.get("until"):
-                until = datetime.fromisoformat(chiuso["until"])
-                msg = "CASELLA " + str(giorno) + " CHIUSA!\n"
-                msg += "Si sblocca il " + until.strftime("%d/%m alle %H:%M")
-                msg += " Italia. Non puoi aprirla!"
-                await interaction.response.send_message(msg, ephemeral=True)
+        g = int(self.values[0])
+        o = ora_it()
+        ch = chiusa(g)
+        if ch:
+            if ch.get("until"):
+                u = datetime.fromisoformat(ch["until"])
+                m = "CASELLA " + str(g) + " CHIUSA!\nFino al " + u.strftime("%d/%m %H:%M")
             else:
-                msg = "CASELLA " + str(giorno) + " CHIUSA PERMANENTE!\n"
-                msg += "Solo lo Staff puo sbloccarla!"
-                await interaction.response.send_message(msg, ephemeral=True)
+                m = "CASELLA " + str(g) + " CHIUSA PERMANENTE!"
+            await interaction.response.send_message(m, ephemeral=True)
             return
-        if ora < INIZIO:
-            await interaction.response.send_message(
-                "NON E ANCORA INIZIATO! Comincia 29/11 alle 21:50 Italia!",
-                ephemeral=True
-            )
+        if o < INIZIO:
+            await interaction.response.send_message("Non ancora iniziato!", ephemeral=True)
             return
-        if giorno > giorno_now:
-            prossimo = ora_sblocco(giorno)
-            msg = "NON SI PUO! Oggi e Casella " + str(giorno_now) + ".\n"
-            msg += "La Casella " + str(giorno) + " si sblocca il "
-            msg += prossimo.strftime("%d/%m alle %H:%M") + " Italia!"
-            await interaction.response.send_message(msg, ephemeral=True)
+        if g > giorno_now():
+            m = "Non si puo! Oggi e " + str(giorno_now())
+            await interaction.response.send_message(m, ephemeral=True)
             return
         db = carica_db()
-        chiave = str(user.id) + "_" + str(giorno)
-        gia_preso = chiave in db
-        if not gia_preso:
-            db[chiave] = True
+        k = str(interaction.user.id) + "_" + str(g)
+        gia = k in db
+        if not gia:
+            db[k] = True
             salva_db(db)
-        embed = discord.Embed(
-            title="Casella " + str(giorno) + " - APERTA!",
-            description=CASELLE[giorno],
-            color=0xFF0000
-        )
-        embed.set_footer(text="CASTREZZATO RP")
-        await interaction.response.send_message(embed=embed, ephemeral=True)
-        if not gia_preso:
-            testo = "Utente: " + user.mention + "\n"
-            testo += "ID: " + str(user.id) + "\n"
-            testo += "Casella: " + str(giorno) + "\n"
-            testo += "Ora: " + ora.strftime("%d/%m %H:%M") + " Italia"
-            embed_staff = discord.Embed(
-                title=user.name + " ha aperto Casella " + str(giorno),
-                description=testo,
-                color=0xFF0000
-            )
-            for staff_id in STAFF_REGALI_IDS:
+        e = discord.Embed(title="Casella " + str(g) + " APERTA!", description=CASELLE[g], color=0xFF0000)
+        await interaction.response.send_message(embed=e, ephemeral=True)
+        if not gia:
+            t = "Utente: " + interaction.user.mention + "\nCasella: " + str(g)
+            es = discord.Embed(title="Aperta Casella " + str(g), description=t, color=0xFF0000)
+            for sid in STAFF:
                 try:
-                    membro = await bot.fetch_user(staff_id)
-                    await membro.send(embed=embed_staff)
+                    m2 = await bot.fetch_user(sid)
+                    await m2.send(embed=es)
                 except:
                     pass
 
@@ -213,273 +161,165 @@ class PannelloView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(
-        label="APRI CALENDARIO",
-        style=discord.ButtonStyle.success,
-        custom_id="apri_calendario"
-    )
+    @discord.ui.button(label="APRI CALENDARIO")
     async def apri(self, interaction: discord.Interaction, button: discord.ui.Button):
-        testo = "Oggi e Casella " + str(giorno_corrente()) + "\n"
-        testo += "Ora Italia: " + ora_italia().strftime("%d/%m %H:%M") + "\n\n"
-        testo += "Scegli qui sotto la casella da aprire!"
-        embed = discord.Embed(
-            title="Calendario dell'Avvento - Castrezzato RP",
-            description=testo,
-            color=0x8B00FF
-        )
-        embed.set_footer(text="CASTREZZATO RP")
-        await interaction.response.send_message(embed=embed, view=ViewSelect(), ephemeral=True)
+        t = "Oggi e Casella " + str(giorno_now())
+        e = discord.Embed(title="Calendario Avvento", description=t, color=0x8B00FF)
+        await interaction.response.send_message(embed=e, view=ViewSelect(), ephemeral=True)
 
-@bot.tree.command(name="pannello", description="Manda il pannello Natale Castrezzato RP")
+@bot.tree.command(name="pannello", description="Manda pannello Natale")
 async def pannello(interaction: discord.Interaction):
     if not interaction.user.guild_permissions.administrator:
         await interaction.response.send_message("Solo admin!", ephemeral=True)
         return
-    testo = "L'atmosfera natalizia e arrivata a Castrezzato!\n\n"
-    testo += "A partire dal 29/11 alle 21:50 fino alla Vigilia di Natale, "
-    testo += "apri ogni giorno una nuova casella del nostro Calendario dell'Avvento.\n\n"
-    testo += "Clicca il pulsante qui sotto ogni giorno alle 21:50! "
-    testo += "Se ti dimentichi puoi aprire la casella dimenticata quando vuoi.\n\n"
-    testo += "Preparati a vivere la magia del Natale su Castrezzato RP!"
-    embed = discord.Embed(
-        title="Calendario dell'avvento",
-        description=testo,
-        color=0x8B00FF
-    )
-    embed.set_footer(text="CASTREZZATO RP")
-    await interaction.channel.send(embed=embed, view=PannelloView())
-    await interaction.response.send_message("Pannello Natale mandato!", ephemeral=True)
+    e = discord.Embed(title="Calendario dell'avvento", description="Dal 29/11 alle 21:50 apri ogni giorno una casella!", color=0x8B00FF)
+    await interaction.channel.send(embed=e, view=PannelloView())
+    await interaction.response.send_message("Mandato!", ephemeral=True)
 
-@bot.tree.command(name="ora", description="Vedi che ora e in Italia")
+@bot.tree.command(name="ora", description="Ora Italia")
 async def ora_cmd(interaction: discord.Interaction):
-    ora = ora_italia()
-    msg = "Ora Italia: " + ora.strftime("%d/%m/%Y %H:%M") + "\n"
-    msg += "Casella aperta: " + str(giorno_corrente()) + "\n"
-    msg += "Inizio: 29/11 alle 21:50 Italia"
-    await interaction.response.send_message(msg, ephemeral=True)
+    m = "Ora Italia: " + ora_it().strftime("%d/%m %H:%M")
+    m += "\nCasella: " + str(giorno_now())
+    await interaction.response.send_message(m, ephemeral=True)
 
 class ModalRegalo(discord.ui.Modal, title="Scrivi Regalo"):
-    def __init__(self, view_ref):
+    def __init__(self, v):
         super().__init__()
-        self.view_ref = view_ref
-        self.regalo_input = discord.ui.TextInput(
-            label="Regalo",
-            placeholder="Scrivi qui il regalo...",
-            style=discord.TextStyle.paragraph,
-            required=True,
-            max_length=500
-        )
-        self.add_item(self.regalo_input)
-        self.firma_input = discord.ui.TextInput(
-            label="Firma (Zayan / Venox / Pablo)",
-            placeholder="Zayan, Venox o Pablo - oppure lascia vuoto",
-            required=False,
-            max_length=20
-        )
-        self.add_item(self.firma_input)
+        self.v = v
+        self.r = discord.ui.TextInput(label="Regalo", style=discord.TextStyle.paragraph, required=True, max_length=500)
+        self.add_item(self.r)
+        self.f = discord.ui.TextInput(label="Firma", placeholder="Zayan Venox Pablo o vuoto", required=False, max_length=20)
+        self.add_item(self.f)
 
     async def on_submit(self, interaction: discord.Interaction):
-        utente = self.view_ref.utente_scelto
-        regalo = self.regalo_input.value.strip()
-        firma_raw = self.firma_input.value.strip()
-        if firma_raw == "":
+        u = self.v.utente
+        reg = self.r.value.strip()
+        fr = self.f.value.strip()
+        if fr == "":
             firma = "Senza firma"
-        elif firma_raw in FIRME_PERMESSE:
-            firma = firma_raw
+        elif fr in FIRME:
+            firma = fr
         else:
-            msg = "FIRMA RIFIUTATA! Hai scritto " + firma_raw + "\n"
-            msg += "Puoi usare SOLO: Zayan / Venox / Pablo oppure vuoto!"
-            await interaction.response.send_message(msg, ephemeral=True)
+            await interaction.response.send_message("FIRMA RIFIUTATA! Solo Zayan Venox Pablo o vuoto!", ephemeral=True)
             return
-        if utente is None:
-            await interaction.response.send_message("Prima scegli l'utente!", ephemeral=True)
+        if u is None:
+            await interaction.response.send_message("Scegli utente!", ephemeral=True)
             return
-        ora = ora_italia()
-        autore = interaction.user
-        testo = "A: " + utente.mention + "\n"
-        testo += "Da: " + autore.mention + "\n"
-        testo += "Regalo: " + regalo + "\n"
-        testo += "Firma: " + firma + "\n"
-        testo += "Ora: " + ora.strftime("%d/%m %H:%M") + " Italia"
-        embed_esito = discord.Embed(
-            title="Regalo Inviato!",
-            description=testo,
-            color=0x00FF00
-        )
+        t = "A: " + u.mention + "\nRegalo: " + reg + "\nFirma: " + firma
+        e = discord.Embed(title="Regalo Inviato!", description=t, color=0x00FF00)
         try:
-            canale = bot.get_channel(CANALE_REGALI_ID)
-            if canale is None:
-                canale = await bot.fetch_channel(CANALE_REGALI_ID)
-            await canale.send(embed=embed_esito)
-        except Exception as e:
-            print("Errore canale regali")
-            print(e)
-        testo_dm = "Regalo: " + regalo + "\n\n"
-        testo_dm += "Firma: " + firma + "\n\n"
-        testo_dm += "Buon Natale da Castrezzato RP!"
-        embed_dm = discord.Embed(
-            title="Hai ricevuto un Regalo!",
-            description=testo_dm,
-            color=0xFF0000
-        )
-        try:
-            await utente.send(embed=embed_dm)
-            dm_ok = "DM inviato!"
+            c = bot.get_channel(CANALE) or await bot.fetch_channel(CANALE)
+            await c.send(embed=e)
         except:
-            dm_ok = "DM non inviato (DM chiusi)"
-        msg = "Regalo inviato!\n"
-        msg += "A: " + utente.mention + "\n"
-        msg += "Regalo: " + regalo + "\n"
-        msg += "Firma: " + firma + "\n" + dm_ok
-        await interaction.response.send_message(msg, ephemeral=True)
+            pass
+        e2 = discord.Embed(title="Hai ricevuto un Regalo!", description="Regalo: " + reg + "\nFirma: " + firma, color=0xFF0000)
+        try:
+            await u.send(embed=e2)
+            dm = "DM inviato!"
+        except:
+            dm = "DM non inviato"
+        await interaction.response.send_message("Inviato! " + dm, ephemeral=True)
 
 class ViewRegalo(discord.ui.View):
-    def __init__(self, autore):
+    def __init__(self):
         super().__init__(timeout=300)
-        self.autore = autore
-        self.utente_scelto = None
+        self.utente = None
 
-    @discord.ui.select(
-        cls=discord.ui.UserSelect,
-        placeholder="Cerca e clicca utente...",
-        min_values=1,
-        max_values=1
-    )
-    async def seleziona_utente(self, interaction: discord.Interaction, select: discord.ui.UserSelect):
-        self.utente_scelto = select.values[0]
-        msg = "Utente scelto: " + self.utente_scelto.mention + "\n"
-        msg += "Ora clicca Scrivi Regalo!"
-        await interaction.response.send_message(msg, ephemeral=True)
+    @discord.ui.select(cls=discord.ui.UserSelect, placeholder="Cerca utente...", min_values=1, max_values=1)
+    async def sel(self, interaction: discord.Interaction, select: discord.ui.UserSelect):
+        self.utente = select.values[0]
+        await interaction.response.send_message("Scelto: " + self.utente.mention, ephemeral=True)
 
-    @discord.ui.button(label="Scrivi Regalo", style=discord.ButtonStyle.success)
-    async def scrivi_regalo(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if self.utente_scelto is None:
-            await interaction.response.send_message("Prima cerca e clicca l'utente!", ephemeral=True)
+    @discord.ui.button(label="Scrivi Regalo")
+    async def scrivi(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.utente is None:
+            await interaction.response.send_message("Prima scegli utente!", ephemeral=True)
             return
         await interaction.response.send_modal(ModalRegalo(self))
 
-@bot.tree.command(name="regalo", description="Spawna pannello regalo")
+@bot.tree.command(name="regalo", description="Pannello regalo")
 async def regalo_cmd(interaction: discord.Interaction):
     is_admin = interaction.user.guild_permissions.administrator
-    is_staff = interaction.user.id in STAFF_REGALI_IDS
+    is_staff = interaction.user.id in STAFF
     if not is_admin and not is_staff:
-        await interaction.response.send_message("Solo Staff puo dare regali!", ephemeral=True)
+        await interaction.response.send_message("Solo Staff!", ephemeral=True)
         return
-    testo = "Come si fa:\n"
-    testo += "1. Cerca utente e cliccalo\n"
-    testo += "2. Clicca Scrivi Regalo\n"
-    testo += "3. Scrivi Regalo\n"
-    testo += "4. Scrivi Firma: Zayan / Venox / Pablo oppure lascia vuoto\n\n"
-    testo += "Se scrivi Zayan13 -> RIFIUTATO!\n"
-    testo += "Senza firma -> OK!"
-    embed = discord.Embed(
-        title="Pannello Regalo - Castrezzato RP",
-        description=testo,
-        color=0xFF0000
-    )
-    await interaction.response.send_message(embed=embed, view=ViewRegalo(interaction.user), ephemeral=True)
+    e = discord.Embed(title="Pannello Regalo", description="1 Cerca utente 2 Scrivi Regalo 3 Firma Zayan Venox Pablo o vuoto", color=0xFF0000)
+    await interaction.response.send_message(embed=e, view=ViewRegalo(), ephemeral=True)
 
-class ViewDMChiusura(discord.ui.View):
-    def __init__(self, giorno):
+class ViewDM(discord.ui.View):
+    def __init__(self, g):
         super().__init__(timeout=None)
-        self.giorno = giorno
+        self.g = g
 
-    @discord.ui.button(label="Sblocca", style=discord.ButtonStyle.success, custom_id="dm_sblocca")
-    async def sblocca(self, interaction: discord.Interaction, button: discord.ui.Button):
-        is_staff = interaction.user.id in STAFF_REGALI_IDS
-        is_admin = interaction.user.guild_permissions.administrator
-        if not is_staff and not is_admin:
-            await interaction.response.send_message("Solo Staff!", ephemeral=True)
-            return
-        chiusure = carica_chiusure()
-        if str(self.giorno) in chiusure:
-            del chiusure[str(self.giorno)]
-            salva_chiusure(chiusure)
-        msg = "Casella " + str(self.giorno) + " SBLOCCATA!\n"
-        msg += "Ora tutti possono aprirla!"
-        await interaction.response.send_message(msg, ephemeral=True)
+    @discord.ui.button(label="Sblocca")
+    async def sbl(self, interaction: discord.Interaction, button: discord.ui.Button):
+        ch = carica_ch()
+        if str(self.g) in ch:
+            del ch[str(self.g)]
+            salva_ch(ch)
+        await interaction.response.send_message("Casella " + str(self.g) + " SBLOCCATA!", ephemeral=True)
 
-    @discord.ui.button(label="Aggiungi Tempo", style=discord.ButtonStyle.primary, custom_id="dm_aggiungi")
-    async def aggiungi(self, interaction: discord.Interaction, button: discord.ui.Button):
-        is_staff = interaction.user.id in STAFF_REGALI_IDS
-        is_admin = interaction.user.guild_permissions.administrator
-        if not is_staff and not is_admin:
-            await interaction.response.send_message("Solo Staff!", ephemeral=True)
-            return
-        embed = discord.Embed(
-            title="Aggiungi Tempo - Casella " + str(self.giorno),
-            description="Quanto tempo vuoi aggiungere?",
-            color=0xFFAA00
-        )
-        await interaction.response.send_message(embed=embed, view=ViewAggiungiTempo(self.giorno), ephemeral=True)
+    @discord.ui.button(label="Aggiungi Tempo")
+    async def agg(self, interaction: discord.Interaction, button: discord.ui.Button):
+        e = discord.Embed(title="Aggiungi Tempo Casella " + str(self.g), description="Scegli quanto aggiungere", color=0xFFAA00)
+        await interaction.response.send_message(embed=e, view=ViewAgg(self.g), ephemeral=True)
 
-class ViewAggiungiTempo(discord.ui.View):
-    def __init__(self, giorno):
+class ViewAgg(discord.ui.View):
+    def __init__(self, g):
         super().__init__(timeout=300)
-        self.giorno = giorno
+        self.g = g
 
-    @discord.ui.button(label="+24h", style=discord.ButtonStyle.primary)
-    async def piu24(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.aggiungi_tempo(interaction, 24)
+    @discord.ui.button(label="+24h")
+    async def p24(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.add(interaction, 24)
 
-    @discord.ui.button(label="+60h", style=discord.ButtonStyle.primary)
-    async def piu60(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.aggiungi_tempo(interaction, 60)
+    @discord.ui.button(label="+60h")
+    async def p60(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.add(interaction, 60)
 
-    @discord.ui.button(label="Permanente", style=discord.ButtonStyle.danger)
+    @discord.ui.button(label="Permanente")
     async def perm(self, interaction: discord.Interaction, button: discord.ui.Button):
-        chiusure = carica_chiusure()
-        nuovo_dato = {}
-        nuovo_dato["until"] = None
-        nuovo_dato["by"] = interaction.user.id
-        nuovo_dato["motivo"] = "Permanente"
-        chiusure[str(self.giorno)] = nuovo_dato
-        salva_chiusure(chiusure)
-        msg = "Casella " + str(self.giorno) + " ora PERMANENTE!"
-        await interaction.response.send_message(msg, ephemeral=True)
+        ch = carica_ch()
+        d = {}
+        d["until"] = None
+        d["by"] = interaction.user.id
+        d["motivo"] = "Permanente"
+        ch[str(self.g)] = d
+        salva_ch(ch)
+        await interaction.response.send_message("Ora PERMANENTE!", ephemeral=True)
 
-    async def aggiungi_tempo(self, interaction, ore):
-        chiusure = carica_chiusure()
-        info = chiusure.get(str(self.giorno))
-        ora = ora_italia()
+    async def add(self, interaction, ore):
+        ch = carica_ch()
+        info = ch.get(str(self.g))
+        o = ora_it()
         if info and info.get("until"):
             base = datetime.fromisoformat(info["until"])
-            if base < ora:
-                base = ora
+            if base < o:
+                base = o
             nuovo = base + timedelta(hours=ore)
         else:
-            nuovo = ora + timedelta(hours=ore)
-        nuovo_dato = {}
-        nuovo_dato["until"] = nuovo.isoformat()
-        nuovo_dato["by"] = interaction.user.id
-        nuovo_dato["motivo"] = "+" + str(ore) + "h"
-        chiusure[str(self.giorno)] = nuovo_dato
-        salva_chiusure(chiusure)
-        msg = "Aggiunto +" + str(ore) + "h!\n"
-        msg += "Casella " + str(self.giorno) + " fino al "
-        msg += nuovo.strftime("%d/%m alle %H:%M")
-        await interaction.response.send_message(msg, ephemeral=True)
+            nuovo = o + timedelta(hours=ore)
+        d = {}
+        d["until"] = nuovo.isoformat()
+        d["by"] = interaction.user.id
+        d["motivo"] = "+" + str(ore) + "h"
+        ch[str(self.g)] = d
+        salva_ch(ch)
+        m = "Aggiunto +" + str(ore) + "h fino al " + nuovo.strftime("%d/%m %H:%M")
+        await interaction.response.send_message(m, ephemeral=True)
 
-async def manda_dm_chiusura(autore, giorno, tipo_testo, until_testo):
-    testo = "Hai chiuso la Casella " + str(giorno) + "\n"
-    testo += "Tipo: " + tipo_testo + "\n"
-    testo += "Fino a: " + until_testo
-    embed = discord.Embed(
-        title="Casella " + str(giorno) + " CHIUSA - " + tipo_testo,
-        description=testo,
-        color=0xFF0000
-    )
+async def manda_dm(autore, g, tipo, fino):
+    t = "Hai chiuso Casella " + str(g) + "\nTipo: " + tipo + "\nFino: " + fino
+    e = discord.Embed(title="Casella " + str(g) + " CHIUSA", description=t, color=0xFF0000)
     try:
-        await autore.send(embed=embed, view=ViewDMChiusura(giorno))
+        await autore.send(embed=e, view=ViewDM(g))
     except:
         pass
 
 def reset_cas(g):
     db = carica_db()
-    ks = []
-    for k in list(db.keys()):
-        if k.endswith("_" + str(g)):
-            ks.append(k)
+    ks = [k for k in list(db.keys()) if k.endswith("_" + str(g))]
     for k in ks:
         del db[k]
     salva_db(db)
@@ -508,7 +348,7 @@ class ViewScelta(discord.ui.View):
         ch[str(self.g)] = d
         salva_ch(ch)
         q = reset_cas(self.g)
-        m = "Chiusa Permanente! Reset " + str(q)
+        m = "Casella " + str(self.g) + " CHIUSA PERMANENTE! Reset " + str(q)
         await interaction.response.send_message(m, ephemeral=True)
         await manda_dm(interaction.user, self.g, "PERMANENTE", "Per sempre")
 
@@ -522,6 +362,52 @@ class ViewScelta(discord.ui.View):
         ch[str(self.g)] = d
         salva_ch(ch)
         q = reset_cas(self.g)
-        m = "Chiusa " + testo + "! Reset " + str(q)
+        m = "Casella " + str(self.g) + " CHIUSA " + testo + "! Reset " + str(q)
         await interaction.response.send_message(m, ephemeral=True)
         await manda_dm(interaction.user, self.g, testo, fino.strftime("%d/%m %H:%M"))
+
+class SelectCh(discord.ui.Select):
+    def __init__(self):
+        opts = []
+        for g in range(1, 26):
+            ch = chiusa(g)
+            em = "⛔" if ch else "🎁"
+            desc = "CHIUSA" if ch else "Clicca per chiudere"
+            opts.append(discord.SelectOption(label=str(g) + " - Casella", description=desc, emoji=em, value=str(g)))
+        super().__init__(placeholder="Select an option", min_values=1, max_values=1, options=opts)
+
+    async def callback(self, interaction: discord.Interaction):
+        g = int(self.values[0])
+        e = discord.Embed(title="Chiudere Casella " + str(g) + "?", description="Scegli 24h, 60h o Permanente", color=0xFF0000)
+        await interaction.response.send_message(embed=e, view=ViewScelta(g), ephemeral=True)
+
+class ViewChSel(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=300)
+        self.add_item(SelectCh())
+
+class ViewPannCh(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=300)
+
+    @discord.ui.button(label="GESTISCI CHIUSURE")
+    async def apri(self, interaction: discord.Interaction, button: discord.ui.Button):
+        e = discord.Embed(title="Gestione Chiusure", description="Scegli casella da chiudere", color=0xFF0000)
+        await interaction.response.send_message(embed=e, view=ViewChSel(), ephemeral=True)
+
+@bot.tree.command(name="chiusura", description="Pannello chiusura")
+async def chiusura_cmd(interaction: discord.Interaction):
+    is_admin = interaction.user.guild_permissions.administrator
+    is_staff = interaction.user.id in STAFF
+    if not is_admin and not is_staff:
+        await interaction.response.send_message("Solo Staff!", ephemeral=True)
+        return
+    e = discord.Embed(title="Pannello Chiusura", description="Solo tu vedi questo!", color=0xFF0000)
+    await interaction.response.send_message(embed=e, view=ViewPannCh(), ephemeral=True)
+
+@bot.event
+async def on_ready():
+    await bot.tree.sync()
+    print("Bot online!")
+
+bot.run(TOKEN)
